@@ -330,13 +330,24 @@ case $PLATFORM in
         sedinplace "s/.so.${OPENCV_VERSION%-*}/.so/g" ../lib/cmake/opencv4/OpenCVModules-release.cmake
         ;;
     linux-armhf)
-        PKG_CONFIG_PATH=/usr/lib/arm-linux-gnueabihf/pkgconfig/ CC="arm-linux-gnueabihf-gcc -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CXX="arm-linux-gnueabihf-g++ -std=c++11 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CMAKE_C_COMPILER=$CC CMAKE_CXX_COMPILER=$CXX $CMAKE -DCMAKE_INSTALL_PREFIX="$INSTALL_PATH" -DCMAKE_INSTALL_LIBDIR="lib" -DCMAKE_SYSTEM_PROCESSOR=armv6 -DBUILD_TESTS=OFF -DCMAKE_CXX_FLAGS="" -DCMAKE_C_FLAGS="" $BUILD_X -DENABLE_PRECOMPILED_HEADERS=OFF $WITH_X $GPU_FLAGS -DCUDA_HOST_COMPILER="$(which arm-linux-gnueabihf-g++)" $BUILD_CONTRIB_X .
+        PYTHON_HOST="${PYTHON_DEFAULT_EXECUTABLE:-$(which python3.8 2>/dev/null || which python3 2>/dev/null)}"
+        if ! "$PYTHON_HOST" -c 'import sys; assert sys.version_info[:2] >= (3, 6)' 2>/dev/null; then
+            echo "Error: OpenCV 4.13 Java generator requires Python 3.6+ (found $($PYTHON_HOST --version 2>&1))"
+            exit 1
+        fi
+        if [[ ! -f "$OPENBLAS_PATH/lib/libopenblas.so" ]]; then
+            echo "Error: OpenBLAS not found at $OPENBLAS_PATH — build openblas for $PLATFORM first"
+            exit 1
+        fi
+        export LD_LIBRARY_PATH="$OPENBLAS_PATH/lib:${LD_LIBRARY_PATH:-}"
+        OPENBLAS_LINK_FLAGS="-L$OPENBLAS_PATH/lib -Wl,-rpath-link,$OPENBLAS_PATH/lib -Wl,-rpath,\$ORIGIN/../lib -Wl,-rpath,$OPENBLAS_PATH/lib"
+        PKG_CONFIG_PATH=/usr/lib/arm-linux-gnueabihf/pkgconfig/ CC="arm-linux-gnueabihf-gcc -std=gnu99 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CXX="arm-linux-gnueabihf-g++ -std=c++11 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CMAKE_C_COMPILER=$CC CMAKE_CXX_COMPILER=$CXX $CMAKE -DCMAKE_INSTALL_PREFIX="$INSTALL_PATH" -DCMAKE_INSTALL_LIBDIR="lib" -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=armv6 -DCMAKE_CROSSCOMPILING=TRUE -DENABLE_SSE=OFF -DENABLE_LIBJPEG_TURBO_SIMD=OFF -DBUILD_TESTS=OFF -DCMAKE_CXX_FLAGS="" -DCMAKE_C_FLAGS="-std=gnu99" -DOpenBLAS_DIR="$OPENBLAS_PATH/lib/cmake/openblas" -DCMAKE_EXE_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" -DCMAKE_SHARED_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" -DCMAKE_MODULE_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" $BUILD_X -DENABLE_PRECOMPILED_HEADERS=OFF $WITH_X $GPU_FLAGS -DCUDA_HOST_COMPILER="$(which arm-linux-gnueabihf-g++)" $BUILD_CONTRIB_X -DBUILD_opencv_python3=OFF -DPYTHON3_EXECUTABLE= -DPYTHON3_INCLUDE_DIR= -DPYTHON3_LIBRARY= -DPYTHON3_PACKAGES_PATH= -DPYTHON3_NUMPY_INCLUDE_DIRS= -DPYTHON_DEFAULT_EXECUTABLE="$PYTHON_HOST" .
         # download files CMake failed to download
         if [[ -f download_with_curl.sh ]]; then
             bash download_with_curl.sh
             $CMAKE .
         fi
-        make -j $MAKEJ
+        make -j $MAKEJ LDFLAGS="$OPENBLAS_LINK_FLAGS"
         make install/strip
         cp ../share/java/opencv4/libopencv_java.so ../lib
         sedinplace "s/.so.${OPENCV_VERSION%-*}/.so/g" ../lib/cmake/opencv4/OpenCVModules-release.cmake

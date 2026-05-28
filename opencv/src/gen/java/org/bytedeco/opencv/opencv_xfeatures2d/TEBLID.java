@@ -46,7 +46,7 @@ with 10000 keypoints detected by ORB, BEBLID obtains 561 inliers (75%) with 512 
 TEBLID obtains 621 (75.2%) with 256 bits. ORB obtains only 493 inliers (63%).
 <p>
 If you find this code useful, please add a reference to the following paper:
-<BLOCKQUOTE> Iago Suárez, José M. Buenaposada, and Luis Baumela.
+<BLOCKQUOTE> Iago Su??rez, Jos?? M. Buenaposada, and Luis Baumela.
 Revisiting Binary Local Image Description for Resource Limited Devices.
 IEEE Robotics and Automation Letters, vol. 6, no. 4, pp. 8317-8324, Oct. 2021. </BLOCKQUOTE>
 <p>

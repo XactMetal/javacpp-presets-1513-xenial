@@ -869,7 +869,7 @@ can be found in:
 \note Useful information on SE(3) and Lie Groups can be found in:
     - A tutorial on SE(3) transformation parameterizations and on-manifold optimization, Jose-Luis Blanco \cite blanco2010tutorial
     - Lie Groups for 2D and 3D Transformation, Ethan Eade \cite Eade17
-    - A micro Lie theory for state estimation in robotics, Joan Solà, Jérémie Deray, Dinesh Atchuthan \cite Sol2018AML
+    - A micro Lie theory for state estimation in robotics, Joan Sol??, J??r??mie Deray, Dinesh Atchuthan \cite Sol2018AML
  */
 @Namespace("cv") public static native void Rodrigues( @ByVal Mat src, @ByVal Mat dst, @ByVal(nullValue = "cv::OutputArray(cv::noArray())") Mat jacobian );
 @Namespace("cv") public static native void Rodrigues( @ByVal Mat src, @ByVal Mat dst );
@@ -1423,7 +1423,7 @@ assumed.
 the model coordinate system to the camera coordinate system. A P3P problem has up to 4 solutions.
 @param tvecs Output translation vectors.
 @param flags Method for solving a P3P problem:
--   \ref SOLVEPNP_P3P Method is based on the paper of Ding, Y., Yang, J., Larsson, V., Olsson, C., & Åstrom, K.
+-   \ref SOLVEPNP_P3P Method is based on the paper of Ding, Y., Yang, J., Larsson, V., Olsson, C., & ???strom, K.
 "Revisiting the P3P Problem" (\cite ding2023revisiting).
 -   \ref SOLVEPNP_AP3P Method is based on the paper of T. Ke and S. Roumeliotis.
 "An Efficient Algebraic Solution to the Perspective-Three-Point Problem" (\cite Ke17).
@@ -4527,7 +4527,7 @@ a point as an inlier. Applies only to RANSAC.
 @param maxIters The maximum number of robust method iterations.
 @param confidence Confidence level, between 0 and 1, for the estimated transformation. Anything
 between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
-significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+significantly. Values lower than 0.8???0.9 can result in an incorrectly estimated transformation.
 @param refineIters Maximum number of iterations of the refining algorithm. For pure translation
 the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
 <p>

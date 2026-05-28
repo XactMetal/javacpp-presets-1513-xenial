@@ -1,0 +1,59 @@
+# linux-armhf with Debian/Ubuntu cross-GCC (current upstream CI style).
+# Use: docker/linux-armhf/build-armhf.sh --modern build
+
+ARG UBUNTU_VERSION=22.04
+FROM ubuntu:${UBUNTU_VERSION}
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    CI_DEPLOY_PLATFORM=linux-armhf \
+    ARCH=armhf \
+    PREFIX=arm-linux-gnueabihf \
+    JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 \
+    MAVEN_OPTS="-Xss2m -Xmx4g" \
+    MAKEJ=4 \
+    PATH=/opt/apache-maven-3.9.6/bin:/opt/cmake-3.31.8-linux-x86_64/bin:${PATH}
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl gnupg \
+    build-essential pkgconf ccache clang \
+    gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf gfortran-arm-linux-gnueabihf \
+    linux-libc-dev-armhf-cross binutils-multiarch \
+    openjdk-8-jdk ant python3 python3-minimal python3-pip \
+    swig git file wget zstd unzip tar bzip2 gzip patch \
+    autoconf-archive autogen automake libtool bison flex perl nasm ragel \
+    libcurl4-openssl-dev libssl-dev libffi-dev libbz2-dev zlib1g-dev \
+    rapidjson-dev libdrm-dev \
+    && ln -sf pkgconf /usr/bin/pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN . /etc/os-release && CODENAME="${UBUNTU_CODENAME:-$VERSION_CODENAME}" \
+    && dpkg --add-architecture armhf \
+    && sed -i 's/deb http/deb [arch=amd64] http/g' /etc/apt/sources.list \
+    && printf '%s\n' \
+        "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports ${CODENAME} main restricted universe multiverse" \
+        "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports ${CODENAME}-updates main restricted universe multiverse" \
+        "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports ${CODENAME}-backports main restricted universe multiverse" \
+        "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports ${CODENAME}-security main restricted universe multiverse" \
+        >> /etc/apt/sources.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libasound2-dev:armhf freeglut3-dev:armhf libfontconfig-dev:armhf \
+        libgtk2.0-dev:armhf libusb-dev:armhf libusb-1.0-0-dev:armhf \
+        libffi-dev:armhf libbz2-dev:armhf zlib1g-dev:armhf libxcb1-dev:armhf \
+        libpulse-dev:armhf libva-dev:armhf libdrm-dev:armhf libudev-dev:armhf \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL -o /tmp/cmake.tar.gz \
+        https://github.com/Kitware/CMake/releases/download/v3.31.8/cmake-3.31.8-linux-x86_64.tar.gz \
+    && curl -fsSL -o /tmp/maven.tar.gz \
+        https://repo1.maven.org/maven2/org/apache/maven/apache-maven/3.9.6/apache-maven-3.9.6-bin.tar.gz \
+    && tar -xzf /tmp/cmake.tar.gz -C /opt \
+    && tar -xzf /tmp/maven.tar.gz -C /opt \
+    && rm /tmp/cmake.tar.gz /tmp/maven.tar.gz
+
+RUN python3 -m pip install --no-cache-dir gdown meson \
+    || python3 -m pip install --no-cache-dir --break-system-packages gdown meson
+
+WORKDIR /workspace
+
+ENV MAVEN_OPTIONS="-Djavacpp.platform.compiler=arm-linux-gnueabihf-g++ -Djava.library.path=/usr/arm-linux-gnueabihf/lib/:/usr/lib/arm-linux-gnueabihf/"

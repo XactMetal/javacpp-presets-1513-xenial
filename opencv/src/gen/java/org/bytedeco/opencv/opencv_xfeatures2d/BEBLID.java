@@ -43,9 +43,9 @@ different regions of the image around the KeyPoint, the descriptor is specifical
 image matching and patch retrieval addressing the asymmetries of these problems.
 <p>
 If you find this code useful, please add a reference to the following paper:
-<BLOCKQUOTE> Iago Suárez, Ghesn Sfeir, José M. Buenaposada, and Luis Baumela.
+<BLOCKQUOTE> Iago Su??rez, Ghesn Sfeir, Jos?? M. Buenaposada, and Luis Baumela.
 BEBLID: Boosted efficient binary local image descriptor.
-Pattern Recognition Letters, 133:366–372, 2020. </BLOCKQUOTE>
+Pattern Recognition Letters, 133:366???372, 2020. </BLOCKQUOTE>
 <p>
 The descriptor was trained using 1 million of randomly sampled pairs of patches
 (20% positives and 80% negatives) from the Liberty split of the UBC datasets

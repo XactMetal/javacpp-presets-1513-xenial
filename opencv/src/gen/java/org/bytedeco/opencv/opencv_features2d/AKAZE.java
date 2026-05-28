@@ -36,7 +36,7 @@ Feature2D::compute scale space pyramid is computed twice.
 will use OpenCL.
 <p>
 \note [ANB13] Fast Explicit Diffusion for Accelerated Features in Nonlinear
-Scale Spaces. Pablo F. Alcantarilla, Jesús Nuevo and Adrien Bartoli. In
+Scale Spaces. Pablo F. Alcantarilla, Jes??s Nuevo and Adrien Bartoli. In
 British Machine Vision Conference (BMVC), Bristol, UK, September 2013.
 <p>
 */

@@ -45,7 +45,7 @@ public class opencv_mcc extends org.bytedeco.opencv.presets.opencv_mcc {
 /*
  * MIT License
  *
- * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ * Copyright (c) 2018 Pedro Diamel Marrero Fern??ndez
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -108,7 +108,7 @@ image.
 /*
  * MIT License
  *
- * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ * Copyright (c) 2018 Pedro Diamel Marrero Fern??ndez
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -173,7 +173,7 @@ public static final int
 /*
  * MIT License
  *
- * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ * Copyright (c) 2018 Pedro Diamel Marrero Fern??ndez
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal

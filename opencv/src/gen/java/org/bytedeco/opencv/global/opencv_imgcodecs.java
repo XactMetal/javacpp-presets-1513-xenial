@@ -450,7 +450,7 @@ It provides support for looping, background color settings, frame timing, and fr
     public native @ByRef Scalar bgcolor(); public native Animation bgcolor(Scalar setter);
     /** Duration for each frame in milliseconds.
     /** \note (GIF) Due to file format limitation
-     *  - Durations must be multiples of 10 milliseconds. Any provided value will be rounded down to the nearest 10ms (e.g., 88ms → 80ms).
+     *  - Durations must be multiples of 10 milliseconds. Any provided value will be rounded down to the nearest 10ms (e.g., 88ms ??? 80ms).
      *  - 0ms(or smaller than expected in user application) duration may cause undefined behavior, e.g. it is handled with default duration.
      *  - Over 65535 * 10 milliseconds duration is not supported.
      */

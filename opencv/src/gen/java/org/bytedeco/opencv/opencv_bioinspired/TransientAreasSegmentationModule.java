@@ -25,7 +25,7 @@ import static org.bytedeco.opencv.global.opencv_bioinspired.*;
 /** \brief class which provides a transient/moving areas segmentation module
 <p>
 perform a locally adapted segmentation by using the retina magno input data Based on Alexandre
-BENOIT thesis: "Le système visuel humain au secours de la vision par ordinateur"
+BENOIT thesis: "Le syst??me visuel humain au secours de la vision par ordinateur"
 <p>
 3 spatio temporal filters are used:
 - a first one which filters the noise and local variations of the input motion energy

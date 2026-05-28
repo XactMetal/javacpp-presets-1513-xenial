@@ -110,7 +110,7 @@ scene images.
     Class-specific Extremal Regions for Scene Text Detection
     --------------------------------------------------------
     <p>
-    The scene text detection algorithm described below has been initially proposed by Lukás Neumann &
+    The scene text detection algorithm described below has been initially proposed by Luk??s Neumann &
     Jiri Matas \cite Neumann11. The main idea behind Class-specific Extremal Regions is similar to the MSER
     in that suitable Extremal Regions (ERs) are selected from the whole component tree of the image.
     However, this technique differs from MSER in that selection of suitable ERs is done by a sequential
@@ -795,7 +795,7 @@ public static final int
 <p>
 @param filename The XML or YAML file with the classifier model (e.g. OCRHMM_knn_model_data.xml)
 <p>
-The KNN default classifier is based in the scene text recognition method proposed by Lukás Neumann &
+The KNN default classifier is based in the scene text recognition method proposed by Luk??s Neumann &
 Jiri Matas in [Neumann11b]. Basically, the region (contour) in the input image is normalized to a
 fixed size, while retaining the centroid and aspect ratio, in order to extract a feature vector
 based on gradient orientations along the chain-code of its perimeter. Then, the region is classified

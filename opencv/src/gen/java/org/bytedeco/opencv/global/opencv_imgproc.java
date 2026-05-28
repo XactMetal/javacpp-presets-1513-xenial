@@ -7759,12 +7759,12 @@ area. It takes the set of points and the parameter k as input and returns the ar
 enclosing polygon.
 <p>
 The Implementation is based on a paper by Aggarwal, Chang and Yap \cite Aggarwal1985. They
-provide a {@code \theta(n²log(n)log(k))} algorithm for finding the minimal convex polygon with k
+provide a {@code \theta(n??log(n)log(k))} algorithm for finding the minimal convex polygon with k
 vertices enclosing a 2D convex polygon with n vertices (k < n). Since the #minEnclosingConvexPolygon
 function takes a 2D point set as input, an additional preprocessing step of computing the convex hull
 of the 2D point set is required. The complexity of the #convexHull function is {@code O(n log(n))} which
-is lower than {@code \theta(n²log(n)log(k))}. Thus the overall complexity of the function is
-{@code O(n²log(n)log(k))}.
+is lower than {@code \theta(n??log(n)log(k))}. Thus the overall complexity of the function is
+{@code O(n??log(n)log(k))}.
 <p>
 @param points   Input vector of 2D points, stored in std::vector\<\> or Mat
 @param polygon  Output vector of 2D points defining the vertices of the enclosing polygon

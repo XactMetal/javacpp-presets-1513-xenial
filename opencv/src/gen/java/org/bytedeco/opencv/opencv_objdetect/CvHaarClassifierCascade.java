@@ -103,7 +103,7 @@ import static org.bytedeco.opencv.global.opencv_objdetect.*;
         ArUco markers can also be used for advanced chessboard corner finding. To do this, group the markers in the
         CharucoBoard and find the corners of the chessboard with the CharucoDetector::detectBoard().
         <p>
-        The implementation is based on the ArUco Library by R. Muñoz-Salinas and S. Garrido-Jurado \cite Aruco2014.
+        The implementation is based on the ArUco Library by R. Mu??oz-Salinas and S. Garrido-Jurado \cite Aruco2014.
         <p>
         Markers can also be detected based on the AprilTag 2 \cite wang2016iros fiducial detection method.
         <p>
