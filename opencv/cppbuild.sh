@@ -353,13 +353,58 @@ case $PLATFORM in
         sedinplace "s/.so.${OPENCV_VERSION%-*}/.so/g" ../lib/cmake/opencv4/OpenCVModules-release.cmake
         ;;
     linux-arm64)
-        PKG_CONFIG_PATH=/usr/lib/aarch64-linux-gnu/pkgconfig/ CC="aarch64-linux-gnu-gcc -DITT_ARCH=4 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CXX="aarch64-linux-gnu-g++ -std=c++11 -DITT_ARCH=4 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/" CMAKE_C_COMPILER=$CC CMAKE_CXX_COMPILER=$CXX $CMAKE -DAARCH64=ON -DENABLE_NEON=ON -DENABLE_SSE=OFF -DCMAKE_INSTALL_PREFIX="$INSTALL_PATH" -DCMAKE_INSTALL_LIBDIR="lib" -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DBUILD_TESTS=OFF -DCMAKE_CXX_FLAGS="" -DCMAKE_C_FLAGS="" $BUILD_X -DENABLE_PRECOMPILED_HEADERS=OFF $WITH_X $GPU_FLAGS -DCUDA_HOST_COMPILER="$(which aarch64-linux-gnu-g++)" $BUILD_CONTRIB_X .
+        PYTHON_HOST="${PYTHON_DEFAULT_EXECUTABLE:-$(which python3.8 2>/dev/null || which python3 2>/dev/null)}"
+        if ! "$PYTHON_HOST" -c 'import sys; assert sys.version_info[:2] >= (3, 6)' 2>/dev/null; then
+            echo "Error: OpenCV 4.13 Java generator requires Python 3.6+ (found $($PYTHON_HOST --version 2>&1))"
+            exit 1
+        fi
+        if [[ ! -f "$OPENBLAS_PATH/lib/libopenblas.so" ]]; then
+            echo "Error: OpenBLAS not found at $OPENBLAS_PATH — build openblas for $PLATFORM first"
+            exit 1
+        fi
+        export LD_LIBRARY_PATH="$OPENBLAS_PATH/lib"
+        ARM64_SYSROOT_LINK="-Wl,-rpath-link,/usr/aarch64-linux-gnu/lib -Wl,-rpath-link,/usr/lib/gcc-cross/aarch64-linux-gnu/5"
+        OPENBLAS_LINK_FLAGS="-L$OPENBLAS_PATH/lib -Wl,-rpath-link,$OPENBLAS_PATH/lib $ARM64_SYSROOT_LINK -Wl,-rpath,\$ORIGIN/../lib -Wl,-rpath,$OPENBLAS_PATH/lib"
+        export LIBRARY_PATH="/usr/aarch64-linux-gnu/lib:/usr/lib/gcc-cross/aarch64-linux-gnu/5"
+        # XM200G / Toradex i.MX8: Cortex-A53 + A72, armv8-a baseline (asimd only; no dotprod/fp16/bf16).
+        AARCH64_CC="aarch64-linux-gnu-gcc"
+        AARCH64_CXX="aarch64-linux-gnu-g++-xenial"
+        command -v "$AARCH64_CXX" >/dev/null 2>&1 || AARCH64_CXX="aarch64-linux-gnu-g++"
+        OPENCV_JAVA_FLAGS="-DITT_ARCH=4 -I$JAVA_HOME/include/ -I$JAVA_HOME/include/linux/"
+        ARM64_ARCH_FLAGS="-march=armv8-a"
+        OPENCV_TOOLCHAIN="$(pwd)/platforms/linux/aarch64-gnu.toolchain.cmake"
+        # A failed or legacy configure can leave CMAKE_SYSTEM_PROCESSOR=x86_64 and ENABLE_NEON=ON in
+        # CMakeCache.txt, which forces SSE baseline + required NEON and breaks cross-compile.
+        rm -rf CMakeCache.txt CMakeFiles CMakeVars.txt
+        opencv_arm64_cmake() {
+            PKG_CONFIG_PATH=/usr/lib/aarch64-linux-gnu/pkgconfig/ \
+            $CMAKE -DCMAKE_TOOLCHAIN_FILE="$OPENCV_TOOLCHAIN" \
+                -DCMAKE_C_COMPILER="$AARCH64_CC" -DCMAKE_CXX_COMPILER="$AARCH64_CXX" \
+                -DCMAKE_C_FLAGS="$ARM64_ARCH_FLAGS $OPENCV_JAVA_FLAGS" \
+                -DCMAKE_CXX_FLAGS="-std=c++11 $ARM64_ARCH_FLAGS $OPENCV_JAVA_FLAGS" \
+                -DCMAKE_CROSSCOMPILING=TRUE \
+                -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+                -DCMAKE_INSTALL_PREFIX="$INSTALL_PATH" -DCMAKE_INSTALL_LIBDIR="lib" \
+                -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+                -DCPU_DISPATCH= -DENABLE_LIBJPEG_TURBO_SIMD=OFF -DBUILD_TESTS=OFF \
+                -DBUILD_opencv_apps=OFF \
+                -DOpenBLAS_DIR="$OPENBLAS_PATH/lib/cmake/openblas" \
+                -DCMAKE_EXE_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" \
+                -DCMAKE_SHARED_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" \
+                -DCMAKE_MODULE_LINKER_FLAGS="$OPENBLAS_LINK_FLAGS" \
+                $BUILD_X -DENABLE_PRECOMPILED_HEADERS=OFF $WITH_X $GPU_FLAGS \
+                -DCUDA_HOST_COMPILER="$(which "$AARCH64_CXX")" $BUILD_CONTRIB_X \
+                -DBUILD_opencv_python3=OFF -DPYTHON3_EXECUTABLE= -DPYTHON3_INCLUDE_DIR= \
+                -DPYTHON3_LIBRARY= -DPYTHON3_PACKAGES_PATH= -DPYTHON3_NUMPY_INCLUDE_DIRS= \
+                -DPYTHON_DEFAULT_EXECUTABLE="$PYTHON_HOST" "$@"
+        }
+        opencv_arm64_cmake .
         # download files CMake failed to download
         if [[ -f download_with_curl.sh ]]; then
             bash download_with_curl.sh
-            $CMAKE .
+            opencv_arm64_cmake .
         fi
-        make -j $MAKEJ
+        make -j $MAKEJ LDFLAGS="$OPENBLAS_LINK_FLAGS"
         make install/strip
         cp ../share/java/opencv4/libopencv_java.so ../lib
         sedinplace "s/.so.${OPENCV_VERSION%-*}/.so/g" ../lib/cmake/opencv4/OpenCVModules-release.cmake

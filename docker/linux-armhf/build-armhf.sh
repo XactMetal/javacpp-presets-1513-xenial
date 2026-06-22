@@ -51,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         -j)
             shift
             MAKEJ="${1:?-j requires a number}"
+            shift
             ;;
         *) echo "Unknown option: $1" >&2; usage 1 ;;
     esac

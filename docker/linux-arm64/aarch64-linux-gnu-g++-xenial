@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Xenial gcc-aarch64-linux-gnu (GCC 5.x) cannot pass -mno-outline-atomics (GCC 9+).
+# JavaCPP 1.5.13 linux-arm64.properties adds that flag when compiling JNI shlibs.
+set -euo pipefail
+args=()
+for arg in "$@"; do
+    if [[ "$arg" != "-mno-outline-atomics" ]]; then
+        args+=("$arg")
+    fi
+done
+exec /usr/bin/aarch64-linux-gnu-g++ "${args[@]}"
